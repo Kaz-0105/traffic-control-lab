@@ -809,63 +809,6 @@ wheels = [
 ]
 
 [[package]]
-name = "simulator-drl"
-version = "0.1.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "h5py" },
-    { name = "matplotlib" },
-    { name = "numpy" },
-    { name = "pandas" },
-    { name = "pyarrow" },
-    { name = "pywin32", marker = "sys_platform == 'win32'" },
-    { name = "pyyaml" },
-    { name = "scipy" },
-    { name = "seaborn" },
-    { name = "sympy" },
-    { name = "torch" },
-    { name = "watchdog" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-]
-sumo = [
-    { name = "eclipse-sumo" },
-    { name = "libsumo" },
-    { name = "sumo-data" },
-    { name = "sumolib" },
-    { name = "traci" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "h5py", specifier = "==3.16.0" },
-    { name = "matplotlib", specifier = "==3.11.2" },
-    { name = "numpy", specifier = "==2.5.5" },
-    { name = "pandas", specifier = "==3.1.2" },
-    { name = "pyarrow", specifier = "==27.0.0" },
-    { name = "pywin32", marker = "sys_platform == 'win32'", specifier = "==312" },
-    { name = "pyyaml", specifier = "==6.0.5" },
-    { name = "scipy", specifier = "==1.18.1" },
-    { name = "seaborn", specifier = "==0.13.2" },
-    { name = "sympy", specifier = "==1.14.0" },
-    { name = "torch", specifier = "==2.14.1", index = "https://download.pytorch.org/whl/cu126" },
-    { name = "watchdog", specifier = "==7.1.1" },
-]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = "==9.2.0" }]
-sumo = [
-    { name = "eclipse-sumo", specifier = "==1.29.0" },
-    { name = "libsumo", specifier = "==1.29.0" },
-    { name = "sumo-data", specifier = "==1.29.0" },
-    { name = "sumolib", specifier = "==1.29.0" },
-    { name = "traci", specifier = "==1.29.0" },
-]
-
-[[package]]
 name = "sumo-data"
 version = "1.29.0"
 source = { registry = "https://pypi.org/simple" }
@@ -937,6 +880,63 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/93/63/8d74a6b360e28658a84545764d265a21e286125ecf7c55ac9d87434257be/traci-1.29.0.tar.gz", hash = "sha256:38d3861e5082a4ab3485e5d6c93ecd1ccb6752ace74f946a89f97b5ee676421b", size = 104862, upload-time = "2026-12-03T15:07:21.735Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/05/c3/3c14cef7321e68dada1ae8017b3455e1c6a7469e7492c703b6fc43a777a9/traci-1.29.0-py2.py3-none-any.whl", hash = "sha256:2e5157303a1aacca7b92eba672fe1c0ad6aeaed9dc29fa97a69054a08ab87f5a", size = 140450, upload-time = "2026-12-03T15:07:19.736Z" },
+]
+
+[[package]]
+name = "traffic-control-lab"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "h5py" },
+    { name = "matplotlib" },
+    { name = "numpy" },
+    { name = "pandas" },
+    { name = "pyarrow" },
+    { name = "pywin32", marker = "sys_platform == 'win32'" },
+    { name = "pyyaml" },
+    { name = "scipy" },
+    { name = "seaborn" },
+    { name = "sympy" },
+    { name = "torch" },
+    { name = "watchdog" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+sumo = [
+    { name = "eclipse-sumo" },
+    { name = "libsumo" },
+    { name = "sumo-data" },
+    { name = "sumolib" },
+    { name = "traci" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "h5py", specifier = "==3.16.0" },
+    { name = "matplotlib", specifier = "==3.11.2" },
+    { name = "numpy", specifier = "==2.5.5" },
+    { name = "pandas", specifier = "==3.1.2" },
+    { name = "pyarrow", specifier = "==27.0.0" },
+    { name = "pywin32", marker = "sys_platform == 'win32'", specifier = "==312" },
+    { name = "pyyaml", specifier = "==6.0.5" },
+    { name = "scipy", specifier = "==1.18.1" },
+    { name = "seaborn", specifier = "==0.13.2" },
+    { name = "sympy", specifier = "==1.14.0" },
+    { name = "torch", specifier = "==2.14.1", index = "https://download.pytorch.org/whl/cu126" },
+    { name = "watchdog", specifier = "==7.1.1" },
+]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = "==9.2.0" }]
+sumo = [
+    { name = "eclipse-sumo", specifier = "==1.29.0" },
+    { name = "libsumo", specifier = "==1.29.0" },
+    { name = "sumo-data", specifier = "==1.29.0" },
+    { name = "sumolib", specifier = "==1.29.0" },
+    { name = "traci", specifier = "==1.29.0" },
 ]
 
 [[package]]

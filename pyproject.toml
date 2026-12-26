@@ -1,7 +1,7 @@
 [project]
-name = "simulator-drl"
+name = "traffic-control-lab"
 version = "0.1.0"
-description = "PTV Vissim を用いた信号機制御シミュレーター（DRL / MPC / SCOOT）"
+description = "PTV Vissim と SUMO で交通制御の手法を比べるシミュレーター"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
 dependencies = [

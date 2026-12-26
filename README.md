@@ -1,8 +1,8 @@
-# drl_simulator
+# traffic-control-lab
 
-信号機の制御手法を，同じ道路網・同じ交通量で動かして比べるためのシミュレーターです。PTV Vissim を COM API 経由で動かします。Vissim がない環境では，オープンソースの [Eclipse SUMO](https://eclipse.dev/sumo/) でも動作を試せます。
+交通を制御する手法を，同じ道路網・同じ交通量で動かして比べるためのシミュレーターです。今は信号機制御の手法に対応しています。PTV Vissim を COM API 経由で動かします。Vissim がない環境では，オープンソースの [Eclipse SUMO](https://eclipse.dev/sumo/) でも動作を試せます。
 
-## 使える制御手法
+## 使える制御手法（信号機制御）
 
 | 手法 | `controller.type` | 概要 |
 | --- | --- | --- |
