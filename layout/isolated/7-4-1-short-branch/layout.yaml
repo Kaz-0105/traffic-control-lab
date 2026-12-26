@@ -1,0 +1,6 @@
+description: 7-4-1 の右折分岐を 30 m に短くした版。独立した交差点 7 つ・十字路
+connected: false   # 交差点どうしが道路でつながっているか（isolated/ なら false，connected/ なら true）
+intersections: 7   # 交差点の数
+roads_per_intersection: 4   # 1 交差点あたりの道路数（3: 三差路，4: 十字路，5: 五差路）
+road_type: 1   # roads.csv の type（layout/README.md の表）
+right_turn_branch_m: 30   # 右折分岐の長さ [m]。分岐なしは null

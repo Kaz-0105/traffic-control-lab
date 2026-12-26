@@ -1,0 +1,312 @@
+# Experiment case: traffic network and random seed.
+experiment:
+  seed: 1
+  layout: 7-4-1 # layout/ 以下のディレクトリ名（一覧は layout/README.md）
+  inflow: balanced_800 # layout/<...>/<layout>/demand/inflows/<inflow>.yaml
+  turn_ratio: per_intersection_1-7 # layout/<...>/<layout>/demand/turn_ratios/<turn_ratio>.yaml
+
+# Simulator execution settings. Time values use seconds unless marked steps.
+simulation:
+  duration_seconds: 500
+  time_step_seconds: 2
+  red_steps: 1
+  max_workers: 7
+  backend: vissim # vissim or sumo (SUMO: uv sync --group sumo)
+  sumo: # Used only when backend is sumo.
+    step_length_seconds: 1 # Internal step. Must divide time_step_seconds.
+    gui: false
+    interface: traci # traci or libsumo
+    teleport_seconds: -1 # -1: never teleport stuck vehicles.
+    cache_dir: data/sumo_cache # Converted networks (generated, not in git).
+    vehicle_types: # Provisional; to be checked against Vissim (M4).
+      CAR: {length: 4.5, vClass: passenger}
+      HGV: {length: 10.0, vClass: truck}
+  traffic: # Used by both Vissim and SUMO (docs/design/unify-speed-settings.md).
+    desired_speed_offset_kmh: [-2, 8] # Desired speed: uniform in [max_speed + lower, max_speed + upper] (roads.csv).
+    turn_lateral_acceleration: 3.0 # m/s^2. Turn speed = sqrt(a * radius), capped by max_speed.
+  runtime:
+    debug_enabled: false
+    config_reload_enabled: false # Usually enabled only for DRL experiments.
+
+# Select one controller. Only the selected controller's section is used.
+controller:
+  type: drl # drl, mpc, scoot, scoot_legacy, max_pressure
+
+  drl:
+    mode: train # train or test
+    run_name: null # Set a name to train separately from the runs with the same settings.
+    test_checkpoint: latest # Model used for test: latest or an episode number in model/history.
+    phases: 17 # Used for test; train uses all active phases in meta/phases.
+    action_phases: # Output layer uses phases with id <= N (null: all phases). Changes the model.
+      3-road: null
+      4-road: null
+      5-road: null
+    stopping:
+      type: episode # episode or interval
+      episodes: 40
+      interval: 100
+    learning:
+      learning_rate: 1e-5
+      threshold: 50 # New samples required before a learning update.
+      batch:
+        number: 20
+        size: 128
+      epoch: 1
+      weight_decay: 0.0
+      norm_clip: 1.0
+    algorithm:
+      type: apex
+      apex:
+        td_steps: 1
+        local_agent:
+          update_interval: 10
+        target_network:
+          update_interval: 1000
+        buffer:
+          size: 200000
+          file_capacity: 10000
+          priority:
+            new_data: guaranteed # guaranteed (each new sample is learned once) or initial_value (previous method)
+            max_new_ratio: 0.5 # Upper limit of new samples in one learning update (guaranteed).
+            alpha: 0.6 # Priority = (|TD error| + epsilon) ** alpha.
+            beta: 0.4 # Importance sampling correction (0: none).
+            epsilon: 1e-3
+            initial_value: 500 # Priority after a reset (and of new samples when new_data is initial_value).
+            reset:
+              type: draws # draws, target, episode, or none
+              draws_ratio: 5 # Used when type is draws: reset when draws reach this ratio of the buffer's current size.
+              interval: 10 # Used when type is episode.
+    decision_duration_steps: 5
+    observation:
+      vehicle:
+        number: 10
+        position: true
+        speed: true
+        route: true
+      lane:
+        length: true
+        type: true
+        num_vehicles: true
+      road:
+        queue: true
+        delay: true
+        route: true
+        inflow: true
+      intersection:
+        phase: true
+      downstream:
+        enabled: false # Add downstream roads (next input road, or the exit road) to the state. Changes the model.
+    exploration:
+      random:
+        type: top_k # normal, top_k, num_vehs
+        top_k:
+          num_actions: 8
+    reward:
+      type: waiting_vehicles # waiting_vehicles, speedy_vehicles, throughput
+      common:
+        gamma: 0.95
+      waiting_vehicles:
+        bonus:
+          pass: 1.0
+          movement: 0.1
+          spillback: 0.0
+        weight:
+          type: queue_all_exponential # exponential, queue_exponential, queue_all_exponential, or null
+          exponential:
+            half: 50 # meters
+        scaler:
+          type: tanh_linear # tanh, tanh_linear, or null
+          tanh:
+            alpha: 3
+          tanh_linear:
+            alpha: 3
+      speedy_vehicles:
+        threshold: 0.5
+      throughput:
+        baseline: 2800 # veh/h; currently unused.
+    network:
+      type: proto
+      proto:
+        hidden_layers:
+          number:
+            vehicle_encoder: 2
+            vehicles: 1
+            lane_encoder: 2
+            lane: 1
+            lanes: 1
+            road_encoder: 2
+            road: 1
+            roads: 1
+            intersection_encoder: 2
+            intersection: 1
+            dueling: 2
+        compression:
+          type: linear # linear or geometric
+          rate:
+            vehicle_encoder: 5.0
+            vehicles: 1.0
+            lane_encoder: 5.0
+            lane: 1.0
+            lanes: 0.5
+            road_encoder: 5.0
+            road: 1.0
+            roads: 0.5
+            intersection_encoder: 5.0
+            intersection: 0.5
+            dueling: 1.0
+      common:
+        initialization:
+          type: he # null or he
+        activation_function:
+          type: leaky_relu # relu or leaky_relu
+          leaky_relu:
+            alpha: 0.01
+    augmentation:
+      enabled: true
+
+  mpc:
+    horizon: 5
+    utilize_steps: 2
+    remained_steps: 2
+    min_successive_steps: 4
+    num_max_changes: 1
+    branch_gap: -3
+    bc_buffer:
+      enabled: false
+      size: 1000
+      network_id: 1
+    phases:
+      3-road: 4
+      4-road: 4
+      5-road: 10
+    objective_function:
+      type: waiting_vehicles
+      waiting_vehicles:
+        definition: 4
+        range_type: separate
+        queue_measurement:
+          type: ema
+          ema:
+            alpha: 0.3
+        leader_detection:
+          type: multiple
+      signal_change:
+        type: global
+        weight: 12
+
+  # SCOOT reproduced from published papers (objects/controllers/scoot/scoot.py and scoot_controllers.py).
+  scoot:
+    stages:
+      3-road: [1, 2, 3]
+      4-road: [1, 3, 2, 4]
+    initial:
+      stage_steps:
+        3-road: [10, 10, 10]
+        4-road: [10, 5, 10, 5]
+    limits:
+      cycle:
+        min: 20
+        max: 60
+      stage:
+        min: 4
+    detector:
+      smoothing: 0.2
+    dispersion:
+      alpha: 0.35
+      beta: 0.8
+    saturation_flow:
+      per_lane: 0.5
+      lane_groups:
+        3-road:
+          1: [{routes: [1], lanes: 1}, {routes: [2], lanes: 1}]
+        4-road:
+          1: [{routes: [1, 2], lanes: 1}, {routes: [3], lanes: 1}]
+          2: [{routes: [1, 2], lanes: 2}, {routes: [3], lanes: 1}]
+          3: [{routes: [1, 2, 3], lanes: 1}]
+    split:
+      change_steps: 2
+      permanent_change_steps: 1
+    offset:
+      enabled: true
+      change_steps: 2
+      stop_weight: 10
+    cycle:
+      interval: 300
+      target_saturation: 0.9
+      change_steps:
+        - {max_cycle: 32, steps: 2}
+        - {max_cycle: 64, steps: 4}
+        - {max_cycle: null, steps: 8}
+
+  scoot_legacy:
+    initial:
+      split: [10, 5, 10, 5]
+    limits:
+      cycle:
+        max: 60
+        min: 20
+      split:
+        min: 4
+    adjustment:
+      split:
+        normal:
+          saturation:
+            threshold:
+              up: 0.8
+              down: 0.7
+            max: 1
+        emergency:
+          priority: [queue, blocked, pass]
+          queue:
+            enabled: true
+            threshold:
+              up: 0.5
+              down: 0.2
+            max: 3
+          pass:
+            enabled: true
+            threshold: 2
+            max: 3
+          blocked:
+            enabled: true
+            max: 3
+      cycle:
+        normal:
+          saturation:
+            threshold:
+              up: 0.8
+              down: 0.7
+            max: 1
+        emergency:
+          queue:
+            enabled: true
+            threshold:
+              up: 0.5
+              down: 0.2
+            max: 2
+    constants:
+      spillback_length: 0.8
+      flow_rate: 0.2
+
+  max_pressure:
+    decision_steps: 5
+    count_type: all # all or queue
+    pressure_type: movable # movable (count only vehicles that can move) or standard (Varaiya 2013)
+    vehicle_gap: 2.5 # m. Gap between stopped vehicles. Used only by movable.
+    phases:
+      3-road: 4
+      4-road: 4
+
+# Output selection. Some output options are currently not read by the code.
+outputs:
+  performance_metrics:
+    queue: true
+    delay: true
+    speed: true
+    calc_time: true
+    outflow: true
+    phase: true
+    reward: true
+  road_level_metrics_enabled: true
+  drl:
+    checkpoint_interval: 10 # Keep the model every N episodes in model/history (null: latest only).

@@ -1,0 +1,2 @@
+description: 全交差点で左折が少ない（左折:直進:右折 = 1:3:3）
+default: 5   # 右左折率テンプレートの ID（config/meta/turn_ratio/turn_ratio_<道路数>.csv）

@@ -1,0 +1,240 @@
+{
+  "network_map.vehicle_encoder.net.0.weight": [
+    16,
+    7
+  ],
+  "network_map.vehicle_encoder.net.0.bias": [
+    16
+  ],
+  "network_map.vehicle_encoder.net.2.weight": [
+    25,
+    16
+  ],
+  "network_map.vehicle_encoder.net.2.bias": [
+    25
+  ],
+  "network_map.vehicle_encoder.net.4.weight": [
+    35,
+    25
+  ],
+  "network_map.vehicle_encoder.net.4.bias": [
+    35
+  ],
+  "network_map.vehicles.net.0.weight": [
+    350,
+    350
+  ],
+  "network_map.vehicles.net.0.bias": [
+    350
+  ],
+  "network_map.vehicles.net.2.weight": [
+    350,
+    350
+  ],
+  "network_map.vehicles.net.2.bias": [
+    350
+  ],
+  "network_map.lane_encoder.net.0.weight": [
+    11,
+    5
+  ],
+  "network_map.lane_encoder.net.0.bias": [
+    11
+  ],
+  "network_map.lane_encoder.net.2.weight": [
+    18,
+    11
+  ],
+  "network_map.lane_encoder.net.2.bias": [
+    18
+  ],
+  "network_map.lane_encoder.net.4.weight": [
+    25,
+    18
+  ],
+  "network_map.lane_encoder.net.4.bias": [
+    25
+  ],
+  "network_map.lane.net.0.weight": [
+    375,
+    375
+  ],
+  "network_map.lane.net.0.bias": [
+    375
+  ],
+  "network_map.lane.net.2.weight": [
+    375,
+    375
+  ],
+  "network_map.lane.net.2.bias": [
+    375
+  ],
+  "network_map.lanes.3.net.0.weight": [
+    843,
+    1125
+  ],
+  "network_map.lanes.3.net.0.bias": [
+    843
+  ],
+  "network_map.lanes.3.net.2.weight": [
+    562,
+    843
+  ],
+  "network_map.lanes.3.net.2.bias": [
+    562
+  ],
+  "network_map.lanes.2.net.0.weight": [
+    562,
+    750
+  ],
+  "network_map.lanes.2.net.0.bias": [
+    562
+  ],
+  "network_map.lanes.2.net.2.weight": [
+    375,
+    562
+  ],
+  "network_map.lanes.2.net.2.bias": [
+    375
+  ],
+  "network_map.road_encoder.net.0.weight": [
+    14,
+    6
+  ],
+  "network_map.road_encoder.net.0.bias": [
+    14
+  ],
+  "network_map.road_encoder.net.2.weight": [
+    22,
+    14
+  ],
+  "network_map.road_encoder.net.2.bias": [
+    22
+  ],
+  "network_map.road_encoder.net.4.weight": [
+    30,
+    22
+  ],
+  "network_map.road_encoder.net.4.bias": [
+    30
+  ],
+  "network_map.road.3.net.0.weight": [
+    592,
+    592
+  ],
+  "network_map.road.3.net.0.bias": [
+    592
+  ],
+  "network_map.road.3.net.2.weight": [
+    592,
+    592
+  ],
+  "network_map.road.3.net.2.bias": [
+    592
+  ],
+  "network_map.road.2.net.0.weight": [
+    405,
+    405
+  ],
+  "network_map.road.2.net.0.bias": [
+    405
+  ],
+  "network_map.road.2.net.2.weight": [
+    405,
+    405
+  ],
+  "network_map.road.2.net.2.bias": [
+    405
+  ],
+  "network_map.roads.net.0.weight": [
+    1495,
+    1994
+  ],
+  "network_map.roads.net.0.bias": [
+    1495
+  ],
+  "network_map.roads.net.2.weight": [
+    997,
+    1495
+  ],
+  "network_map.roads.net.2.bias": [
+    997
+  ],
+  "network_map.intersection_encoder.net.0.weight": [
+    9,
+    4
+  ],
+  "network_map.intersection_encoder.net.0.bias": [
+    9
+  ],
+  "network_map.intersection_encoder.net.2.weight": [
+    14,
+    9
+  ],
+  "network_map.intersection_encoder.net.2.bias": [
+    14
+  ],
+  "network_map.intersection_encoder.net.4.weight": [
+    20,
+    14
+  ],
+  "network_map.intersection_encoder.net.4.bias": [
+    20
+  ],
+  "network_map.intersection.net.0.weight": [
+    762,
+    1017
+  ],
+  "network_map.intersection.net.0.bias": [
+    762
+  ],
+  "network_map.intersection.net.2.weight": [
+    508,
+    762
+  ],
+  "network_map.intersection.net.2.bias": [
+    508
+  ],
+  "network_map.dueling.network_map.value.0.weight": [
+    508,
+    508
+  ],
+  "network_map.dueling.network_map.value.0.bias": [
+    508
+  ],
+  "network_map.dueling.network_map.value.2.weight": [
+    508,
+    508
+  ],
+  "network_map.dueling.network_map.value.2.bias": [
+    508
+  ],
+  "network_map.dueling.network_map.value.4.weight": [
+    1,
+    508
+  ],
+  "network_map.dueling.network_map.value.4.bias": [
+    1
+  ],
+  "network_map.dueling.network_map.advantage.0.weight": [
+    508,
+    508
+  ],
+  "network_map.dueling.network_map.advantage.0.bias": [
+    508
+  ],
+  "network_map.dueling.network_map.advantage.2.weight": [
+    508,
+    508
+  ],
+  "network_map.dueling.network_map.advantage.2.bias": [
+    508
+  ],
+  "network_map.dueling.network_map.advantage.4.weight": [
+    4,
+    508
+  ],
+  "network_map.dueling.network_map.advantage.4.bias": [
+    4
+  ]
+}

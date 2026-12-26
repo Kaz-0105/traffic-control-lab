@@ -1,0 +1,2 @@
+description: すべての流入道路が 600 台/時
+default: 600   # 台/時。roads に書かない流入道路はこの値

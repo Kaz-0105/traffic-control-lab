@@ -1,0 +1,52 @@
+{
+  "1-101": {
+    "length": 200.0,
+    "start_pos": 0,
+    "signal_pos": 200.0
+  },
+  "1-102": {
+    "length": 5.0,
+    "start_pos": 150.0,
+    "signal_pos": 200.0
+  },
+  "1-103": {
+    "length": 45.0,
+    "start_pos": 155.0,
+    "signal_pos": 200.0
+  },
+  "2-201": {
+    "length": 220.0,
+    "start_pos": 0,
+    "signal_pos": 220.0
+  },
+  "2-202": {
+    "length": 5.0,
+    "start_pos": 170.0,
+    "signal_pos": 220.0
+  },
+  "2-203": {
+    "length": 45.0,
+    "start_pos": 175.0,
+    "signal_pos": 220.0
+  },
+  "3-301": {
+    "length": 200.0,
+    "start_pos": 0,
+    "signal_pos": 200.0
+  },
+  "3-302": {
+    "length": 5.0,
+    "start_pos": 150.0,
+    "signal_pos": 200.0
+  },
+  "3-303": {
+    "length": 45.0,
+    "start_pos": 155.0,
+    "signal_pos": 200.0
+  },
+  "4-401": {
+    "length": 200.0,
+    "start_pos": 0,
+    "signal_pos": 200.0
+  }
+}

@@ -1,0 +1,444 @@
+{
+  "network_map.vehicle_encoder.net.0.weight": {
+    "shape": [
+      16,
+      7
+    ],
+    "sum": 1.9119080603122711
+  },
+  "network_map.vehicle_encoder.net.0.bias": {
+    "shape": [
+      16
+    ],
+    "sum": 1.600000023841858
+  },
+  "network_map.vehicle_encoder.net.2.weight": {
+    "shape": [
+      25,
+      16
+    ],
+    "sum": 1.8354761749505997
+  },
+  "network_map.vehicle_encoder.net.2.bias": {
+    "shape": [
+      25
+    ],
+    "sum": 2.500000037252903
+  },
+  "network_map.vehicle_encoder.net.4.weight": {
+    "shape": [
+      35,
+      25
+    ],
+    "sum": 1.7268483340740204
+  },
+  "network_map.vehicle_encoder.net.4.bias": {
+    "shape": [
+      35
+    ],
+    "sum": 3.500000052154064
+  },
+  "network_map.vehicles.net.0.weight": {
+    "shape": [
+      350,
+      350
+    ],
+    "sum": 51.99903667345643
+  },
+  "network_map.vehicles.net.0.bias": {
+    "shape": [
+      350
+    ],
+    "sum": 35.00000052154064
+  },
+  "network_map.vehicles.net.2.weight": {
+    "shape": [
+      350,
+      350
+    ],
+    "sum": -8.674997135996819
+  },
+  "network_map.vehicles.net.2.bias": {
+    "shape": [
+      350
+    ],
+    "sum": 35.00000052154064
+  },
+  "network_map.lane_encoder.net.0.weight": {
+    "shape": [
+      11,
+      5
+    ],
+    "sum": 3.339804470539093
+  },
+  "network_map.lane_encoder.net.0.bias": {
+    "shape": [
+      11
+    ],
+    "sum": 1.1000000163912773
+  },
+  "network_map.lane_encoder.net.2.weight": {
+    "shape": [
+      18,
+      11
+    ],
+    "sum": -4.740163788199425
+  },
+  "network_map.lane_encoder.net.2.bias": {
+    "shape": [
+      18
+    ],
+    "sum": 1.8000000268220901
+  },
+  "network_map.lane_encoder.net.4.weight": {
+    "shape": [
+      25,
+      18
+    ],
+    "sum": -0.3337847590446472
+  },
+  "network_map.lane_encoder.net.4.bias": {
+    "shape": [
+      25
+    ],
+    "sum": 2.500000037252903
+  },
+  "network_map.lane.net.0.weight": {
+    "shape": [
+      375,
+      375
+    ],
+    "sum": -37.655578061938286
+  },
+  "network_map.lane.net.0.bias": {
+    "shape": [
+      375
+    ],
+    "sum": 37.500000558793545
+  },
+  "network_map.lane.net.2.weight": {
+    "shape": [
+      375,
+      375
+    ],
+    "sum": -20.985251169651747
+  },
+  "network_map.lane.net.2.bias": {
+    "shape": [
+      375
+    ],
+    "sum": 37.500000558793545
+  },
+  "network_map.lanes.3.net.0.weight": {
+    "shape": [
+      843,
+      1125
+    ],
+    "sum": 13.515132943168283
+  },
+  "network_map.lanes.3.net.0.bias": {
+    "shape": [
+      843
+    ],
+    "sum": 84.30000125616789
+  },
+  "network_map.lanes.3.net.2.weight": {
+    "shape": [
+      562,
+      843
+    ],
+    "sum": 46.94144369289279
+  },
+  "network_map.lanes.3.net.2.bias": {
+    "shape": [
+      562
+    ],
+    "sum": 56.20000083744526
+  },
+  "network_map.lanes.2.net.0.weight": {
+    "shape": [
+      562,
+      750
+    ],
+    "sum": 21.663661923259497
+  },
+  "network_map.lanes.2.net.0.bias": {
+    "shape": [
+      562
+    ],
+    "sum": 56.20000083744526
+  },
+  "network_map.lanes.2.net.2.weight": {
+    "shape": [
+      375,
+      562
+    ],
+    "sum": -8.533056173473597
+  },
+  "network_map.lanes.2.net.2.bias": {
+    "shape": [
+      375
+    ],
+    "sum": 37.500000558793545
+  },
+  "network_map.road_encoder.net.0.weight": {
+    "shape": [
+      14,
+      6
+    ],
+    "sum": -0.08432212471961975
+  },
+  "network_map.road_encoder.net.0.bias": {
+    "shape": [
+      14
+    ],
+    "sum": 1.4000000208616257
+  },
+  "network_map.road_encoder.net.2.weight": {
+    "shape": [
+      22,
+      14
+    ],
+    "sum": 1.336936116218567
+  },
+  "network_map.road_encoder.net.2.bias": {
+    "shape": [
+      22
+    ],
+    "sum": 2.2000000327825546
+  },
+  "network_map.road_encoder.net.4.weight": {
+    "shape": [
+      30,
+      22
+    ],
+    "sum": -4.874172866344452
+  },
+  "network_map.road_encoder.net.4.bias": {
+    "shape": [
+      30
+    ],
+    "sum": 3.0000000447034836
+  },
+  "network_map.road.3.net.0.weight": {
+    "shape": [
+      592,
+      592
+    ],
+    "sum": 1.3567056395113468
+  },
+  "network_map.road.3.net.0.bias": {
+    "shape": [
+      592
+    ],
+    "sum": 59.20000088214874
+  },
+  "network_map.road.3.net.2.weight": {
+    "shape": [
+      592,
+      592
+    ],
+    "sum": -7.066347226500511
+  },
+  "network_map.road.3.net.2.bias": {
+    "shape": [
+      592
+    ],
+    "sum": 59.20000088214874
+  },
+  "network_map.road.2.net.0.weight": {
+    "shape": [
+      405,
+      405
+    ],
+    "sum": -1.048636719584465
+  },
+  "network_map.road.2.net.0.bias": {
+    "shape": [
+      405
+    ],
+    "sum": 40.50000060349703
+  },
+  "network_map.road.2.net.2.weight": {
+    "shape": [
+      405,
+      405
+    ],
+    "sum": -47.200138080865145
+  },
+  "network_map.road.2.net.2.bias": {
+    "shape": [
+      405
+    ],
+    "sum": 40.50000060349703
+  },
+  "network_map.roads.net.0.weight": {
+    "shape": [
+      1495,
+      1994
+    ],
+    "sum": -0.6666137333959341
+  },
+  "network_map.roads.net.0.bias": {
+    "shape": [
+      1495
+    ],
+    "sum": 149.5000022277236
+  },
+  "network_map.roads.net.2.weight": {
+    "shape": [
+      997,
+      1495
+    ],
+    "sum": -60.56033981963992
+  },
+  "network_map.roads.net.2.bias": {
+    "shape": [
+      997
+    ],
+    "sum": 99.70000148564577
+  },
+  "network_map.intersection_encoder.net.0.weight": {
+    "shape": [
+      9,
+      4
+    ],
+    "sum": -0.17554369568824768
+  },
+  "network_map.intersection_encoder.net.0.bias": {
+    "shape": [
+      9
+    ],
+    "sum": 0.9000000134110451
+  },
+  "network_map.intersection_encoder.net.2.weight": {
+    "shape": [
+      14,
+      9
+    ],
+    "sum": 5.821763336658478
+  },
+  "network_map.intersection_encoder.net.2.bias": {
+    "shape": [
+      14
+    ],
+    "sum": 1.4000000208616257
+  },
+  "network_map.intersection_encoder.net.4.weight": {
+    "shape": [
+      20,
+      14
+    ],
+    "sum": -2.0225898921489716
+  },
+  "network_map.intersection_encoder.net.4.bias": {
+    "shape": [
+      20
+    ],
+    "sum": 2.0000000298023224
+  },
+  "network_map.intersection.net.0.weight": {
+    "shape": [
+      762,
+      1017
+    ],
+    "sum": 7.072709731757641
+  },
+  "network_map.intersection.net.0.bias": {
+    "shape": [
+      762
+    ],
+    "sum": 76.20000113546848
+  },
+  "network_map.intersection.net.2.weight": {
+    "shape": [
+      508,
+      762
+    ],
+    "sum": 4.497675716876984
+  },
+  "network_map.intersection.net.2.bias": {
+    "shape": [
+      508
+    ],
+    "sum": 50.80000075697899
+  },
+  "network_map.dueling.network_map.value.0.weight": {
+    "shape": [
+      508,
+      508
+    ],
+    "sum": -7.389624964445829
+  },
+  "network_map.dueling.network_map.value.0.bias": {
+    "shape": [
+      508
+    ],
+    "sum": 50.80000075697899
+  },
+  "network_map.dueling.network_map.value.2.weight": {
+    "shape": [
+      508,
+      508
+    ],
+    "sum": -15.331439524888992
+  },
+  "network_map.dueling.network_map.value.2.bias": {
+    "shape": [
+      508
+    ],
+    "sum": 50.80000075697899
+  },
+  "network_map.dueling.network_map.value.4.weight": {
+    "shape": [
+      1,
+      508
+    ],
+    "sum": 0.9489090070128441
+  },
+  "network_map.dueling.network_map.value.4.bias": {
+    "shape": [
+      1
+    ],
+    "sum": 10.0
+  },
+  "network_map.dueling.network_map.advantage.0.weight": {
+    "shape": [
+      508,
+      508
+    ],
+    "sum": 5.37300381436944
+  },
+  "network_map.dueling.network_map.advantage.0.bias": {
+    "shape": [
+      508
+    ],
+    "sum": 50.80000075697899
+  },
+  "network_map.dueling.network_map.advantage.2.weight": {
+    "shape": [
+      508,
+      508
+    ],
+    "sum": -9.738481514155865
+  },
+  "network_map.dueling.network_map.advantage.2.bias": {
+    "shape": [
+      508
+    ],
+    "sum": 50.80000075697899
+  },
+  "network_map.dueling.network_map.advantage.4.weight": {
+    "shape": [
+      4,
+      508
+    ],
+    "sum": -2.8126630410552025
+  },
+  "network_map.dueling.network_map.advantage.4.bias": {
+    "shape": [
+      4
+    ],
+    "sum": 40.0
+  }
+}

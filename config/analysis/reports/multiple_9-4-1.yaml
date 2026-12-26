@@ -1,0 +1,89 @@
+# 9-4-1 系（9 交差点の道路網，右左折率 7 種類 × 右折分岐 2 種類）で，SCOOT（前の実装）と DRL の 3 手法を
+# 道路網ごと（交差点の平均）に比べる。
+# misc/analysis の performance_metric_box_plots/multiple，num_best_plots/multiple と
+# performance_metric_stats/multiple を置き換える。
+name: multiple_9-4-1
+
+method_definitions:
+  # 前の SCOOT（scoot_legacy）の最終版の結果。今は scoot/ にあり，docs/todo/scoot-rerun-plan.md で scoot_legacy/ に移す。
+  # 移した後もこの条件で読める
+  scoot_legacy:
+    label: SCOOT
+    where:
+      control_method: {in: [scoot, scoot_legacy]}
+      cfg.stages: {exists: false}
+      cfg.limits.cycle.min: 20
+      cfg.initial.split: [10, 5, 10, 5]
+  drl_macro: {label: Macro-State DRL}
+  drl_4phase: {label: 4-Phase DRL}
+  drl_proposed: {label: Proposed DRL}
+
+labels:
+  metrics:
+    delay_avg: {label: Average Delay Time, short: Delay Time}
+    delay_max: {label: Maximum Delay Time, short: Maximum Delay Time}
+    speed_avg: {label: Average Vehicle Speed, short: Vehicle Speed}
+    queue_max: {short: Maximum Queue Length}
+    reward: {label: Total Reward, short: Total Reward}
+    spillback_events: {label: Cumulative Duration of Spillback Events}
+
+defaults:
+  layouts: [
+    9-4-1/all_1, 9-4-1-short-branch/all_1, 9-4-1/all_2, 9-4-1-short-branch/all_2, 9-4-1/all_3, 9-4-1-short-branch/all_3, 9-4-1/all_4, 9-4-1-short-branch/all_4,
+    9-4-1/all_5, 9-4-1-short-branch/all_5, 9-4-1/all_6, 9-4-1-short-branch/all_6, 9-4-1/all_7, 9-4-1-short-branch/all_7,
+  ]
+  inflows: [balanced_500, balanced_600, balanced_700, balanced_800, main-minor, unbalanced_1]
+  methods: [scoot_legacy, drl_macro, drl_4phase, drl_proposed]
+  metrics: [queue_avg, queue_max, delay_avg, delay_max, speed_avg, phase_changes, reward, spillback_events]
+  where:
+    sim.seed: 1
+    sim.simulation_time: 1000
+    sim.time_step: 2
+    sim.num_red_steps: 1
+  where_for:
+    drl:
+      cfg.reward.waiting_vehicles.bonus.movement: 0.1
+      cfg.state.road.inflow: true       # 道路の流入量を状態に入れた版（入れていない古い結果を除く）
+  delay_type: 1
+  spillback_threshold: 160      # queue_max がこれ [m] を超えた時間を spillback とする
+  scale: network
+  formats: [png]
+
+figures:
+  - plot: a_box
+    point_groups:
+      title: Branch Length
+      groups:
+        50 m: ['9-4-1/*']
+        30 m: ['9-4-1-short-branch/*']
+      colors: ['#4878D0', '#D65F5F']
+  - plot: a_num_best
+    metrics: [queue_avg, delay_avg, speed_avg]
+  - plot: a_improvement
+    baseline: scoot_legacy
+    metrics: [queue_avg, delay_avg, speed_avg]
+  - plot: a_scatter
+    baseline: scoot_legacy
+    metrics: [queue_avg, delay_avg, speed_avg]
+  - plot: b_sweep
+    x: inflow
+    metrics: [queue_avg, delay_avg, speed_avg]
+    layout_groups:
+      50 m: ['9-4-1/*']
+      30 m: ['9-4-1-short-branch/*']
+  # D. シナリオ（レイアウト × 流入）× 手法の，SCOOT に対する変化率（指標ごとに 1 枚）
+  - plot: d_heatmap
+    metrics: [queue_avg, delay_avg, speed_avg]
+    value: change
+    baseline: scoot_legacy
+  # E. 代表例は中央の交差点。分布は全交差点を対象にする
+  - plot: e_phase_timeline
+    layouts: [9-4-1/all_1]
+    inflows: [balanced_800]
+    intersections: [5]
+  - plot: e_phase_distribution
+
+tables:
+  - table: stats
+    baseline: scoot_legacy
+    formats: [csv, tex]

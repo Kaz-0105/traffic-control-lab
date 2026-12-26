@@ -1,0 +1,21 @@
+# 古いレイアウト名 -> 新しいレイアウト名と右左折率のパターン（docs/design/layout-demand-split.md）。
+# config.yaml に古い名前を書いたときの案内と，過去の結果の移し替え（uv run python -m libs.result_migration）に使う。
+# 右左折率はもともとレイアウトの中で決まっていたので，古いレイアウト名から右左折率のパターンが 1 つに決まる。
+1-4-1:        {layout: 1-4-1, turn_ratio: all_2}
+7-4-1:        {layout: 7-4-1, turn_ratio: per_intersection_1-7}
+7-4-1-sb:     {layout: 7-4-1-short-branch, turn_ratio: per_intersection_1-7}
+7-4-1-nb:     {layout: 7-4-3, turn_ratio: per_intersection_1-7}
+9-4-1-c-1:    {layout: 9-4-1, turn_ratio: all_1}
+9-4-1-c-2:    {layout: 9-4-1, turn_ratio: all_2}
+9-4-1-c-3:    {layout: 9-4-1, turn_ratio: all_3}
+9-4-1-c-4:    {layout: 9-4-1, turn_ratio: all_4}
+9-4-1-c-5:    {layout: 9-4-1, turn_ratio: all_5}
+9-4-1-c-6:    {layout: 9-4-1, turn_ratio: all_6}
+9-4-1-c-7:    {layout: 9-4-1, turn_ratio: all_7}
+9-4-1-c-1-sb: {layout: 9-4-1-short-branch, turn_ratio: all_1}
+9-4-1-c-2-sb: {layout: 9-4-1-short-branch, turn_ratio: all_2}
+9-4-1-c-3-sb: {layout: 9-4-1-short-branch, turn_ratio: all_3}
+9-4-1-c-4-sb: {layout: 9-4-1-short-branch, turn_ratio: all_4}
+9-4-1-c-5-sb: {layout: 9-4-1-short-branch, turn_ratio: all_5}
+9-4-1-c-6-sb: {layout: 9-4-1-short-branch, turn_ratio: all_6}
+9-4-1-c-7-sb: {layout: 9-4-1-short-branch, turn_ratio: all_7}

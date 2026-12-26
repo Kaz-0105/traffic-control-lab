@@ -1,0 +1,151 @@
+# 7-4-1 系（7 交差点・右左折率が交差点ごとに違う）で，SCOOT（前の実装）と DRL の 3 手法を交差点ごとに比べる。
+# misc/analysis の次のスクリプトを置き換える。
+#   a_box, a_bar, a_num_best, stats    performance_metric_box_plots/single，performance_metric_bar_plots，
+#                                      num_best_plots/single，performance_metric_stats/single
+#   c_time_series_road                 performance_metric_time_series_plots/single_intersection/road_level
+#   e_phase_share                      phase_distribution
+#   e_phase_outflow                    phase_outflow
+#   ranking                            performance_metric_ranking
+name: single_7-4-1
+
+method_definitions:
+  # 前の SCOOT（scoot_legacy）の最終版の結果。今は scoot/ にあり，docs/todo/scoot-rerun-plan.md で scoot_legacy/ に移す。
+  # 移した後もこの条件で読める
+  scoot_legacy:
+    label: SCOOT
+    where:
+      control_method: {in: [scoot, scoot_legacy]}
+      cfg.stages: {exists: false}
+      cfg.limits.cycle.min: 20
+      cfg.initial.split: [10, 5, 10, 5]
+  drl_macro: {label: Macro-State DRL}
+  drl_4phase: {label: 4-Phase DRL}
+  drl_proposed: {label: Proposed DRL}
+  mpc_17: {label: 17-Phase MPC}
+  # 順位の表（ranking）だけで使う，移動ボーナス 0.3 で学習した DRL（docs/todo/drl-training-record.md の config_3 系）。
+  # 旧スクリプトの drl_micro / drl_macro に当たる
+  drl_micro_m03:
+    label: Micro-State DRL (movement 0.3)
+    where:
+      control_method: drl
+      cfg.state.vehicle.position: true
+      cfg.state.vehicle.speed: true
+      cfg.state.vehicle.route: true
+      cfg.num_phases: 17
+  drl_macro_m03:
+    label: Macro-State DRL (movement 0.3)
+    where:
+      control_method: drl
+      cfg.state.vehicle.position: false
+      cfg.state.vehicle.speed: false
+      cfg.state.vehicle.route: false
+
+labels:
+  metrics:
+    delay_avg: {label: Average Delay Time, short: Delay Time}
+    delay_max: {label: Maximum Delay Time}
+    speed_avg: {label: Average Vehicle Speed, short: Vehicle Speed}
+    reward: {label: Total Reward}
+  inflows:
+    balanced_500: 'Balanced: 500 veh/h'
+    balanced_600: 'Balanced: 600 veh/h'
+    balanced_700: 'Balanced: 700 veh/h'
+    balanced_800: 'Balanced: 800 veh/h'
+    main-minor: 'Main-Minor: NS 900 veh/h, EW 500 veh/h'
+    unbalanced: 'Unbalanced: NE 900 veh/h, SW 500 veh/h'
+
+defaults:
+  layouts: [7-4-1/per_intersection_1-7, 7-4-1-short-branch/per_intersection_1-7]
+  methods: [scoot_legacy, drl_macro, drl_4phase, drl_proposed]
+  metrics: [queue_avg, queue_max, delay_avg, delay_max, speed_avg, phase_changes, reward]
+  where:
+    sim.seed: 1
+    sim.simulation_time: 500
+    sim.time_step: 2
+    sim.num_red_steps: 1
+  where_for:
+    drl:
+      cfg.reward.waiting_vehicles.bonus.movement: 0.1
+      cfg.state.road.inflow: true       # 道路の流入量を状態に入れた版（入れていない古い結果を除く）
+  delay_type: 1
+  scale: intersection
+  formats: [png]
+
+figures:
+  - plot: a_box
+    point_groups:
+      title: Branch Length
+      groups:
+        50 m: [7-4-1/per_intersection_1-7]
+        30 m: [7-4-1-short-branch/per_intersection_1-7]
+      colors: ['#4878D0', '#D65F5F']
+  - plot: a_bar
+    xticklabels: [1-1-1, 3-1-1, 1-3-1, 1-1-3, 1-3-3, 3-1-3, 3-3-1]
+    xlabel: Turning Rate Patterns (Left-Straight-Right)
+  - plot: a_num_best
+    metrics: [queue_avg, delay_avg, speed_avg]
+  - plot: a_improvement
+    baseline: scoot_legacy
+    metrics: [queue_avg, delay_avg, speed_avg]
+  - plot: a_scatter
+    baseline: scoot_legacy
+    metrics: [queue_avg, delay_avg, speed_avg]
+  - plot: b_sweep
+    x: inflow
+    metrics: [queue_avg, delay_avg, speed_avg]
+    layout_groups:
+      50 m: [7-4-1/per_intersection_1-7]
+      30 m: [7-4-1-short-branch/per_intersection_1-7]
+  # D. 交差点 × 手法の，SCOOT に対する変化率（レイアウト × 流入 × 指標ごとに 1 枚）
+  - plot: d_heatmap
+    metrics: [queue_avg, delay_avg, speed_avg]
+    value: change
+    baseline: scoot_legacy
+    rowlabels: [1-1-1, 3-1-1, 1-3-1, 1-1-3, 1-3-3, 3-1-3, 3-3-1]
+    ylabel: Turning Rate Pattern (L-S-R)
+  # C. 1 交差点の道路ごとの最大待ち行列長（road_level）
+  - plot: c_time_series
+    name: c_time_series_road
+    scale: road
+    layouts: [7-4-1/per_intersection_1-7]
+    inflows: [unbalanced]
+    intersections: [5]
+    methods: [drl_4phase, drl_proposed]
+    metrics: [queue_max]
+    road_labels: {1: North, 2: East, 3: South, 4: West}
+  # E. 道路別の時系列と同じ交差点の帯グラフ。分布は全交差点を対象にする
+  - plot: e_phase_timeline
+    layouts: [7-4-1/per_intersection_1-7]
+    inflows: [unbalanced]
+    intersections: [5]
+  - plot: e_phase_distribution
+  # E. フェーズの種類ごとの選択割合（phase_distribution）。7-4-1 系に 17 フェーズの MPC の結果はないので図には出ない
+  - plot: e_phase_share
+    methods: [scoot_legacy, mpc_17, drl_macro, drl_4phase, drl_proposed]
+  # E. 提案手法が 4 フェーズの DRL より待ち行列長で 10 % 以上（かつ 18.66 m 以上）悪いシナリオの，
+  #    フェーズの種類ごとの選択割合・流出率・報酬（phase_outflow）
+  - plot: e_phase_outflow
+    methods: [drl_4phase, drl_proposed]   # 1 つ目が基準
+    metrics: [queue_avg]                  # 悪化の判定に使う指標
+    start_time: 50
+    worse: {rate: 10, absolute: 18.66}
+    rows:
+      - {value: phase, group: worse}
+      - {value: outflow_rate, group: worse}
+      - {value: reward, group: worse}
+    specific: {layout: 7-4-1-short-branch/per_intersection_1-7, inflow: balanced_800, intersection: 5}   # group: specific のとき（今は使っていない）
+
+tables:
+  - table: stats
+    baseline: scoot_legacy
+    formats: [csv, tex]
+  # シナリオを平均待ち行列長の良い順に並べた表（performance_metric_ranking）。
+  # 旧スクリプトの設定は移動ボーナス 0.3 の DRL を指している
+  - table: ranking
+    methods: [scoot_legacy, drl_micro_m03, drl_macro_m03]
+    metrics: [queue_avg, queue_max, delay_avg, delay_max, speed_avg]
+    sort_by: queue_avg
+    where_for:
+      drl:
+        cfg.reward.waiting_vehicles.bonus.movement: 0.3
+        cfg.state.road.inflow: true

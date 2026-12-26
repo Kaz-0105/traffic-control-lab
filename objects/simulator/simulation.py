@@ -1,0 +1,288 @@
+from libs.common import Common
+from libs.errors import ErrorCode, coded_call
+from objects.controllers.control_methods import checkDrlFramework, getControlMethod
+
+import random
+
+class Simulation(Common):
+    RED = 1
+    GREEN = 3
+    
+    def __init__(self, vissim):
+        super().__init__()
+
+        # set config and vissim object
+        self.config = vissim.config
+        self.vissim = vissim
+        self.network = None # set in network object initialization
+
+        self._initProps()
+        return
+    
+    @property
+    def finish_flg(self):
+        if getControlMethod(self.control_method).learns:
+            if self.current_time < self.simulation_time:
+                return False
+            
+            return self.network.master_agents.get('finish_flg')
+
+        else:
+            return self.current_time >= self.simulation_time
+    
+    def _initProps(self):
+        # set simulator information
+        simulator_info = self.config.get('simulator_info')
+        self.control_method = getControlMethod(simulator_info['control_method']).name
+        self.layout_name = simulator_info['layout_name']
+        self.inflow_name = simulator_info['inflow_name']
+        self.turn_ratio_name = simulator_info.get('turn_ratio_name')
+
+        self.simulation_time = simulator_info['simulation_time']
+        self.time_step = simulator_info['time_step']
+        
+        self.debug_flg = simulator_info['debug']['flg']
+
+        checkDrlFramework(self.config)
+        if getControlMethod(self.control_method).learns:
+            drl_info = self.config.get('drl_info')
+            self.drl_simulation_type = drl_info['simulation_type']
+            self.drl_framework = drl_info['framework']['type']
+        return
+    
+    def _updateProps(self, simulation_id):
+        self.id = simulation_id
+
+        # set current_time
+        self.current_time = self.vissim.simulator_port.get_simulation_time()
+        if simulation_id > 1 and self.current_time != 0:
+            raise RuntimeError(f'Vissim clock did not reset after Stop (SimSec={self.current_time})')
+
+        # set seed
+        simulator_info = self.config.get('simulator_info')
+        if getControlMethod(self.control_method).learns:
+            if self.drl_simulation_type == 'train':
+                self.seed = random.randint(100 + 1, 10000)
+            elif self.drl_simulation_type == 'test':
+                self.seed = simulator_info['seed']
+            else:
+                raise NotImplementedError(f"Not supported DRL simulation type: {self.drl_simulation_type}")
+
+        else:
+            self.seed = simulator_info['seed']
+        
+        return
+        
+    def _setParametersToVissim(self):
+        # Vissimにパラメータを設定
+        simulator_period = self.simulation_time + 2
+        self.vissim.simulator_port.start_episode(self.seed, simulator_period, self.time_step)
+        return
+    
+    def _runApex(self):
+        # get local agents and master agents
+        local_agents = self.network.local_agents
+        master_agents = self.network.master_agents
+
+        # update network and make state for each agent
+        self.network.update('initial')
+        local_agents.update('initial_state')
+        
+        while self.current_time < self.simulation_time:
+            # sync local agents
+            if self.drl_simulation_type == 'train':
+                local_agents.sync(type='model')
+
+            # get action
+            local_agents.update('action')
+
+            # run single step
+            self._runSingleStep()
+
+            # update network and get state and reward
+            self.network.update()
+            local_agents.update('state')
+
+            # show action and reward
+            local_agents.showInfo('action_result')
+
+            # update buffer and train network
+            master_agents.update('buffer')
+            master_agents.train()
+
+            # if done flg is True, break loop
+            if local_agents.get('done_flg'):
+                break
+        
+        # final network update
+        self.network.update('final')
+
+        # show the results of this episode
+        master_agents.showInfo('result')
+
+        # save performance metrics
+        self.network.save()
+        return
+    
+    def _runMpc(self):
+        # get mpc_controllers and bc_buffers
+        mpc_controllers = self.network.mpc_controllers
+        if self.network.get('bc_flg'):
+            bc_buffers = self.network.bc_buffers
+
+        while self.current_time < self.simulation_time:
+            self.network.update()
+
+            mpc_controllers.optimize()
+
+            if self.network.get('bc_flg'):
+                mpc_controllers.update('bc')
+                bc_buffers.save()
+
+            self._runSingleStep()
+        
+        if self.network.get('bc_flg'):
+            bc_buffers.writeToFile()
+        
+        self.network.update(type='final')
+        self.network.save()
+        return
+    
+    def _runBc(self):
+        # 行動クローンを行う
+        bc_agent = self.network.bc_agent
+        bc_agent.cloneExpert()
+
+        while self.current_time < self.simulation_time:
+            # 最初のネットワークの更新
+            self.network.update(type='initial')
+
+            # 状態・報酬・行動を計算
+            bc_agent.updateState()
+            bc_agent.updateReward()
+            bc_agent.updateAction()
+
+            # Vissimを1ステップ進める
+            self._runSingleStep()
+        
+        # 最後のネットワーク更新
+        self.network.update(type='final')
+
+        # トータルの報酬を表示し、モデルを保存
+        bc_agent.showTotalReward()
+        bc_agent.saveModel()
+
+        self.network.save()
+        return
+    
+    def _runScoot(self):
+        scoot_controllers = self.network.scoot_controllers
+
+        while self.current_time < self.simulation_time:
+            self.network.update()
+            scoot_controllers.update()
+            self._runSingleStep()
+
+        self.network.update(type='final')
+        self.network.save()
+        return
+
+    def _runScootLegacy(self):
+        scoot_legacy_controllers = self.network.scoot_legacy_controllers
+
+        while self.current_time < self.simulation_time:
+            self.network.update()
+            scoot_legacy_controllers.update()
+            self._runSingleStep()
+        
+        self.network.update(type='final')
+        self.network.save()
+
+        return
+    
+    def _runMaxPressure(self):
+        max_pressure_controllers = self.network.max_pressure_controllers
+
+        while self.current_time < self.simulation_time:
+            self.network.update()
+            max_pressure_controllers.update()
+            self._runSingleStep()
+
+        self.network.update(type='final')
+        self.network.save()
+        return
+    
+    def _showInfo(self, type):
+        print('==============================================')
+
+        if type == 'start':
+            print('status: start simulation')
+            if getControlMethod(self.control_method).learns:
+                print(f"simulation id: {self.id}")
+            print(f"control method: {self.control_method}")
+
+        elif type == 'end':
+            print('status: end simulation')
+            print(f"simulation id: {self.id}")
+        
+        else:
+            raise NotImplementedError(f"Not supported type: {type}")
+
+        return
+
+    def _runSingleStep(self):
+        # 信号現示を更新する
+        coded_call(ErrorCode.VISSIM_SIGNAL, 'Failed to set the next signal phase in Vissim', self.network.signal_controllers.setNextPhaseToVissim)
+
+        # タイムステップ分進める
+        coded_call(
+            ErrorCode.SIMULATION_STEP,
+            f'Simulation step failed at t={self.current_time} for dt={self.time_step}',
+            self.vissim.simulator_port.run_until, self.current_time + self.time_step,
+        )
+
+        # 現在時刻を更新
+        self.current_time += self.time_step
+        return
+
+    def _runForDebug(self):
+        # 30秒進める
+        self.vissim.simulator_port.run_until(self.current_time + 30)
+
+        # 現在時刻を更新
+        self.current_time += 30
+        return
+    
+    def _getSignalControlAuth(self):
+        # 1秒進める
+        self.vissim.simulator_port.run_until(self.current_time + 1)
+
+        # 現在時刻を更新
+        self.current_time += 1
+
+        # 信号機の操作権限を取得
+        for signal_controller in self.network.signal_controllers.getAll():
+            for signal_group in signal_controller.signal_groups.getAll():
+                self.vissim.simulator_port.set_signal_group_state(signal_group.com, self.RED)
+        
+        return
+    
+    def activate(self, simulation_id):
+        self._updateProps(simulation_id)
+        self._setParametersToVissim()
+        return
+
+    def run(self):
+        self._showInfo('start')
+        
+        if self.debug_flg:
+            self._runForDebug()
+    
+        self._getSignalControlAuth()
+
+        method = getControlMethod(self.control_method)
+        code, message = method.run_error
+        coded_call(code, message, getattr(self, method.runner))
+
+        self._showInfo('end')
+        return

@@ -1,0 +1,25 @@
+# SUMO で回した結果の確認用（docs/operations/sumo.md）。設定で絞らずに，手法ごとの評価指標を並べる。
+#   uv run python -m analysis --backend sumo run sumo_check
+# 出力は data/sumo/analysis/reports/sumo_check/。値は Vissim と照合していないので，論文には使わない。
+name: sumo_check
+
+method_definitions:
+  # SUMO の結果は新しい SCOOT だけなので，手法の名前だけで選ぶ
+  scoot:
+    where:
+      control_method: scoot
+
+defaults:
+  layouts: [7-4-1/per_intersection_1-7]
+  methods: [scoot, max_pressure, max_pressure_movable]
+  metrics: [queue_avg, queue_max, delay_avg, speed_avg]
+  delay_type: 1
+  scale: intersection
+  formats: [png]
+
+figures:
+  - plot: a_box
+  - plot: a_bar
+
+tables:
+  - table: stats

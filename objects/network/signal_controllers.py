@@ -1,0 +1,341 @@
+from libs.container import Container
+from libs.object import Object
+from objects.network.signal_heads import SignalHeads
+from objects.controllers.control_methods import getFutureSteps, resetControllerAttrs
+from collections import deque
+import pandas as pd
+import copy
+
+class SignalControllers(Container):
+    """信号制御器の台帳（network.signal_controllers）。要素の作成と紐づけは NetworkBuilder が行う。"""
+    def __init__(self, upper_object):
+        super().__init__()
+        
+        # set objects
+        self.config = upper_object.config
+        self.executor = upper_object.executor
+        return
+    
+    def setNextPhaseToVissim(self):
+        for signal_controller in self.getAll():
+            signal_controller.setNextPhaseToVissim()
+    
+    def sync(self, type):
+        for signal_controller in self.getAll():
+            self.executor.submit(signal_controller.sync, type)
+        self.executor.wait()
+        return
+
+    def updateRecord(self, type):
+        for signal_controller in self.getAll():
+            self.executor.submit(signal_controller.updateRecord, type)
+        return
+    
+class SignalController(Object):
+    def __init__(self, com, signal_controllers, attributes):
+        super().__init__()
+
+        self.config = signal_controllers.config
+        self.signal_controllers = signal_controllers
+        self.network = signal_controllers.network
+        self.executor = signal_controllers.executor
+
+        self.com = com
+
+        # set properties
+        self._initProps(attributes)
+        self._initRelations()
+        return
+
+    def _initProps(self, attributes):
+        # set id
+        self.id = int(attributes['No'])
+
+        simulation_info = self.config.get('simulator_info')
+
+        # set num_red_steps
+        self.num_red_steps = simulation_info['num_red_steps']
+
+        # initialize future_phase_ids
+        self.future_phase_ids = deque(maxlen=getFutureSteps(self.config))
+
+        # initialize phase_record_df
+        self.record_list = []
+        self.record_df = None
+        return
+
+    def _initRelations(self):
+        # 紐づけの置き場（NetworkBuilder が埋める）
+        # signal_groups（信号群の台帳）は NetworkBuilder が信号群と一緒に作る
+
+        # set intersection (NetworkBuilder._connectSignalControllers())
+        self.intersection = None
+
+        # set phase_map and num_phases (NetworkBuilder._connectSignalControllers())
+        self.phase_map = None
+        self.num_phases = None
+
+        self._resetController()
+
+    def _resetController(self):
+        resetControllerAttrs(self, self.network, 'signal_controller')
+        return
+        
+    def setPhases(self, phase_ids):
+        # add to future_phase_ids
+        self.future_phase_ids.extend(phase_ids)
+
+        # add to signal_groups
+        self.signal_groups.setPhases(phase_ids)
+        return
+    
+    def deletePhases(self, type, steps):
+        # typeによって分岐
+        if type == 'end':
+            for _ in range(steps):
+                self.future_phase_ids.pop()
+
+        elif type == 'start':
+            for _ in range(steps):  
+                self.future_phase_ids.popleft()
+
+        self.signal_groups.deletePhases(type, steps)
+        return
+    
+    def setNextPhaseToVissim(self):
+        # set next phase to vissim
+        self.signal_groups.setNextPhaseToVissim()
+
+        # update record_list
+        self.record_list.append({
+            'time': int(self.network.get('current_time')),
+            'value': int(self.next_phase_id),
+        })
+
+        # remove the first phase from future_phase_ids
+        self.future_phase_ids.popleft()
+        return
+
+    def updateRecord(self, type):
+        if type == 'final':
+            self.record_list.append({
+                'time': int(self.network.get('current_time')),
+                'value': int(self.next_phase_id) if self.next_phase_id is not None else self.record_list[-1]['value'],
+            })
+        elif type == 'initial':
+            self.record_list.append({
+                'time': int(self.network.get('current_time')),
+                'value': 0,
+            })
+        else:
+            raise NotImplementedError(f"Not supported type: {type}")
+        return
+
+    def sync(self, type):
+        if type == 'dataframe':
+            self.record_df = pd.DataFrame(self.record_list)
+        else:
+            raise NotImplementedError(f"Not supported type: {type}")
+        return
+    
+    def resetEpisode(self):
+        self.record_list.clear()
+        self.record_df = None
+        self._resetController()
+        self.future_phase_ids.clear()
+        for group in self.signal_groups.getAll():
+            group.resetEpisode()
+
+    @property
+    def next_phase_id(self):
+        return self.future_phase_ids[0] if self.future_phase_ids else None
+
+    @property
+    def current_phase_id(self):
+        if len(self.record_list) > 0:
+            return self.record_list[-1]['value']
+        else:
+            return 0
+
+    @property
+    def signal_change_flg(self):
+        if self.current_phase_id is None:
+            return False
+        
+        if self.current_phase_id == self.future_phase_ids[0]:
+            return False
+    
+        return True
+    
+    @property
+    def remaining_steps(self):
+        return len(self.future_phase_ids)
+
+class SignalGroups(Container):
+    """信号群の集まり。信号制御器の信号群の台帳（signal_controller.signal_groups。NetworkBuilder が作る）と，
+    道路に属する信号群の集まりに使う。setPhases などは台帳（signal_controller を持つ）でだけ使う。
+    """
+    RED = 1
+    GREEN = 3
+    def __init__(self, upper_object):
+        super().__init__()
+
+        self.config = upper_object.config
+        self.executor = upper_object.executor
+        return
+    
+    @property
+    def phase_map(self):
+        return self.signal_controller.get('phase_map')
+    
+    def setPhases(self, phase_ids):
+        # create sig_color_list
+        sig_color_list = []
+        for phase_id in phase_ids:
+            signal_group_ids = self.phase_map[phase_id]
+            tmp_sig_color_list = [self.RED] * self.count()
+            for signal_group_id in signal_group_ids:
+                tmp_sig_color_list[signal_group_id - 1] = self.GREEN
+            sig_color_list.append(tmp_sig_color_list)
+
+        # set signal color to signal groups
+        for signal_group in self.getAll():
+            tmp_sig_color_list = [tmp_row[signal_group.get('id') - 1] for tmp_row in sig_color_list]
+            signal_group.setSignalColors(tmp_sig_color_list)
+    
+    def deletePhases(self, type, steps):
+        for signal_group in self.getAll():
+            self.executor.submit(signal_group.deletePhases, type, steps)
+        self.executor.wait()
+        return
+
+    def setNextPhaseToVissim(self):
+        for signal_group in self.getAll():
+            signal_group.setNextPhaseToVissim()
+            
+            
+class SignalGroup(Object):
+    # signal color to value mapping
+    RED = 1
+    GREEN = 3
+    def __init__(self, com, signal_groups, attributes):
+        super().__init__()
+
+        self.config = signal_groups.config
+        self.executor = signal_groups.executor
+        self.signal_groups = signal_groups
+        self.signal_controller = signal_groups.signal_controller
+        self.network = signal_groups.network
+
+        self.com = com
+        
+        self._initProps(attributes)
+        self._initRelations()
+        return
+    
+    @property
+    def current_signal_color(self):
+        if len(self.record_list) > 0:
+            current_signal_color_str = self.record_list[-1]['value']
+            if current_signal_color_str == 'R':
+                return SignalGroup.RED
+            elif current_signal_color_str == 'G':
+                return SignalGroup.GREEN
+            else:
+                raise NotImplementedError(f"Not supported signal color string: {current_signal_color_str}")
+        else:
+            return SignalGroup.RED
+
+    def _initProps(self, attributes):
+        # set id
+        self.id = int(attributes['No'])
+
+        # set route_id (NetworkBuilder._connectSignalControllers())
+        self.route_id = None
+
+        # set signal_colors_df
+        self.record_list = []
+        self.record_df = None
+
+        # the last signal color requested by the controller (before inserting a red step)
+        self.last_requested_signal_color = None
+
+        # set future_signal_colors
+        self.future_signal_colors = deque(maxlen=getFutureSteps(self.config))
+        return
+    
+    def _initRelations(self):
+        # 紐づけの置き場（NetworkBuilder._connectSignalControllers() が埋める）
+        self.signal_heads = SignalHeads(self)
+        self.road = None
+        return
+
+    def resetEpisode(self):
+        self.record_list.clear()
+        self.record_df = None
+        self.future_signal_colors.clear()
+        self.last_requested_signal_color = None
+
+    def setSignalColors(self, sig_color_list):
+        # get previous signal color
+        if self.future_signal_colors:
+            previous_signal_color = self.future_signal_colors[-1]
+        else:
+            # use the requested color, not the color set to Vissim:
+            # if the red step inserted before green were used, green would be replaced with red again and again
+            # (e.g. SCOOT requests one step at a time)
+            previous_signal_color = self.last_requested_signal_color
+
+        # remember the last requested color (sig_color_list is changed below)
+        if len(sig_color_list) > 0:
+            self.last_requested_signal_color = sig_color_list[-1]
+
+        for step, signal_color in enumerate(copy.deepcopy(sig_color_list)):
+            # if no records, no need to change signal color
+            if previous_signal_color is None:
+                continue
+            
+            # if red to green transition, insert a red phase before green
+            if previous_signal_color == SignalGroup.RED and signal_color == SignalGroup.GREEN:
+                sig_color_list[step] = SignalGroup.RED
+            
+            # update previous signal color
+            previous_signal_color = signal_color
+
+        # add to future_signal_colors
+        self.future_signal_colors.extend(sig_color_list)
+        return
+
+    def deletePhases(self, type, steps):
+        if type == 'end':
+            for _ in range(steps):
+                self.future_signal_colors.pop()
+        elif type == 'start':
+            for _ in range(steps):
+                self.future_signal_colors.popleft()
+        return
+
+    def setNextPhaseToVissim(self):
+        # update record_list
+        signal_color = self.future_signal_colors.popleft()
+        if signal_color == self.RED:
+            signal_color_str = 'R'
+        elif signal_color == self.GREEN:
+            signal_color_str = 'G'
+        else:
+            raise NotImplementedError(f"Not supported signal color: {signal_color}")
+        self.record_list.append({
+            'time': int(self.network.get('current_time')),
+            'value': signal_color_str,
+        })
+
+        # if the signal color does not change, no need to set the signal color to Vissim
+        if len(self.record_list) > 1 and self.record_list[-2]['value'] == self.record_list[-1]['value']:
+            return
+        
+        self.network.vissim.simulator_port.set_signal_group_state(
+            self.com,
+            self.current_signal_color,
+        )
+        return
+        

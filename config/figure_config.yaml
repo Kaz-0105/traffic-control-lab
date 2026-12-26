@@ -1,0 +1,43 @@
+# Publication-oriented defaults (single-column figures, dimensions in inches).
+size: [7.2, 4.8]
+dpi:
+  save: 300
+  display: 120
+font:
+  family: serif # sans, serif
+  mathtext: regular
+  size: 9
+axes:
+  title:
+    size: 10
+    weight: bold # normal, bold
+    pad: 6
+  label:
+    size: 9
+    weight: normal # normal, bold
+    pad: 5
+  linewidth: 0.8
+  grid:
+    flg: true
+    style: --
+    alpha: 0.35
+  spines:
+    top: false
+    right: false
+legend:
+  fontsize: 8
+ticks:
+  label:
+    size: 8
+  direction: in # in, out, inout
+  major:
+    width: 0.8
+    size: 3
+    pad: 3
+  minor:
+    width: 0.6
+    size: 2
+    pad: 3
+lines:
+  width: 1.4
+  markersize: 4
